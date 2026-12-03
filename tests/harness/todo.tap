@@ -1,0 +1,5 @@
+TAP version 14
+1..2
+# todo.c:13: XT_ASSERT(0) failed
+not ok 1 - expected_failure # TODO known bug \#12
+ok 2 - unexpected_pass # TODO fixed

@@ -1,0 +1,4 @@
+TAP version 14
+1..2
+ok 1 - one_assert
+ok 2 - two_asserts

@@ -1,0 +1,35 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{c,h,s,ld,lds,sh}]
+indent_style = space
+indent_size = 4
+
+[{Makefile,*.mk,ChangeLog}]
+indent_style = tab
+indent_size = 4
+
+[{meson.build,meson.options}]
+indent_style = space
+indent_size = 4
+
+[*.py]
+indent_style = space
+indent_size = 4
+
+[Containerfile]
+indent_style = space
+indent_size = 4
+
+[{*.yml,*.yaml,.clang-format,.clang-tidy}]
+indent_style = space
+indent_size = 2
+
+[*.md]
+indent_style = space
+indent_size = 2

@@ -1,0 +1,4 @@
+TAP version 14
+1..2
+ok 1 - skipped # SKIP needs a \# and a \\
+ok 2 - runs

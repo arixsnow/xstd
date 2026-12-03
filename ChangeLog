@@ -1,0 +1,32 @@
+2026-12-03  Arka Mondal  <arka@arkamondal.net>
+
+	Add the build, test and benchmark harnesses, and CI
+
+	* meson.build, meson.options: New files.  Build GNU C23 on Linux on
+	x86-64 or aarch64, with the minimums in tools/check_tools.sh.
+	Generate xstd.pc.
+	* include/meson.build, include/xstd/*.h: New files.
+	* src/meson.build, src/libxstd.sym, src/*/*.c: New files.  Build
+	libxstd.so, with the SONAME libxstd.so.0.0, and libxstd.a, exporting
+	xstd_* names only.
+	* man/meson.build, man/xstd.7: New files.
+	* tests/xt.h, tests/xt.c: New files.  The test harness.
+	(XT_TEST, XT_REQUIRE, XT_ASSERT, XT_SKIP, XT_ASSERT_DIES): New macros.
+	(xt_todo, xt_bail_out, xt_death_stderr): New functions.
+	* tests/meson.build, tests/harness/*, tests/compile_fail/*,
+	tests/probe/*: New files.  The harness's own tests, the compile-fail
+	cases, and the probe of the compile-time format check.
+	* tools/check/*.py, tests/checks/*: New files.  The checks of the
+	build's output and of the docs, and their negative controls.
+	* bench/xb.h, bench/xb.c: New files.  The benchmark harness.
+	(XB_BENCH, XB_KEEP, XB_CLOBBER): New macros.
+	* bench/self.c, bench/self_test.py, bench/callgrind.py, bench/tune.sh,
+	bench/meson.build, bench/.clang-tidy, bench/README.md: New files.
+	* tools/check_tools.sh: New file.  The tool minimums and their check.
+	* Makefile: New file.
+	* Containerfile, .containerignore, tools/ci/*.sh,
+	.github/workflows/ci.yml: New files.  CI's image and jobs.
+	* .clang-format, .clang-tidy, .editorconfig, .gitignore: New files.
+	* README.md, docs/*.md, fuzz/README.md, tools/abi/README.md,
+	tools/gen/README.md: New files.
+	* LICENSE, AUTHORS, CREDITS, ChangeLog: New files.

@@ -1,0 +1,7 @@
+Sources of the published algorithms that xstd implements.
+
+One block per algorithm, sorted by name.  The fields are: the algorithm
+(N), a file that implements it (F), and a source: a paper, a write-up, or
+an implementation (S).  A block has one N line and one or more F and S
+lines.  The header comment of each listed file credits every S of its
+blocks, in the same words, on a line "Credit: <source>".

@@ -1,0 +1,17 @@
+# Meson build directories
+/build*/
+/subprojects/packagecache/
+
+# Link to a build's compile database, for clangd and clang-tidy
+/compile_commands.json
+
+# clangd's index
+/.cache/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors
+*.swp
+*~

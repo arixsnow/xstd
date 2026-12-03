@@ -1,0 +1,10 @@
+The negative control of the credits check: each block breaks one rule.
+
+N: listed but not credited
+F: src/algo.c
+S: A. Author. A source that src/algo.c does not credit.
+
+N: missing file
+F: src/missing.c
+S: B. Author. A source of a file that does not exist.
+X: not a tag of CREDITS

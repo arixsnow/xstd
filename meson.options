@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# Copyright (c) 2026, The xstd Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that
+# can be found in the LICENSE file.
+
+# None of these options may change the ABI.
+
+option(
+    'internal_checks',
+    type: 'boolean',
+    value: false,
+    description: 'Build xstd with its internal assertions, for xstd\'s own tests',
+)
+
+option(
+    'usdt',
+    type: 'boolean',
+    value: true,
+    description: 'Build the USDT probes into the library',
+)
+
+option(
+    'track',
+    type: 'feature',
+    value: 'auto',
+    description: 'Support for ASan, LSan, MSan, TSan, and Valgrind',
+)

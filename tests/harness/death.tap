@@ -1,0 +1,13 @@
+TAP version 14
+1..6
+ok 1 - aborts
+ok 2 - stdout_kept_out
+ok 3 - long_stderr
+# death.c:41: XT_ASSERT_DIES(SIGABRT, fputs("line 1\nline 2\n", stderr)) failed: exited with status 0
+#   line 1
+#   line 2
+not ok 4 - exits # TODO negative control
+# death.c:47: XT_ASSERT_DIES(SIGABRT, if (raise(SIGTERM) != 0) { _exit(2); }) failed: killed by SIGTERM
+not ok 5 - wrong_signal # TODO negative control
+# death.c:54: XT_ASSERT_DIES(SIGABRT, XT_ASSERT(0)) failed: exited with status 0
+not ok 6 - returns # TODO negative control

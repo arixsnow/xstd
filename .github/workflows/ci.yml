@@ -1,0 +1,135 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# Copyright (c) 2026, The xstd Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that
+# can be found in the LICENSE file.
+
+# Each job runs tools/ci/run.sh in CI's image, as `make ci` does locally.
+
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older run.  Every push to master runs.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  # The ISO week in the key rebuilds the image once a week, with Fedora's updates.
+  key:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      key: ${{ steps.name.outputs.key }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: name
+        run: |
+          hash=$(sha256sum Containerfile | cut -c1-12)
+          week=$(date -u +%G-W%V)
+          echo "key=xstd-ci-$hash-$week" >>"$GITHUB_OUTPUT"
+
+  image:
+    name: image (${{ matrix.runner }})
+    needs: key
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        runner: [ubuntu-26.04, ubuntu-26.04-arm]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: cached
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/image.tar
+          key: ${{ needs.key.outputs.key }}-${{ runner.arch }}
+          lookup-only: true
+      - if: steps.cached.outputs.cache-hit != 'true'
+        run: |
+          sudo sh tools/ci/run.sh image
+          sudo podman save --output "$RUNNER_TEMP/image.tar" localhost/xstd-dev
+          sudo chown "$(id -u)" "$RUNNER_TEMP/image.tar"
+      - if: steps.cached.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/image.tar
+          key: ${{ needs.key.outputs.key }}-${{ runner.arch }}
+
+  check:
+    name: ${{ matrix.job }} (${{ matrix.runner }})
+    needs: [key, image]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { job: style, runner: ubuntu-26.04, timeout: 30 }
+          - { job: test gcc, runner: ubuntu-26.04, timeout: 50 }
+          - { job: test clang, runner: ubuntu-26.04, timeout: 50 }
+          - { job: test gcc, runner: ubuntu-26.04-arm, timeout: 50 }
+          - { job: test clang, runner: ubuntu-26.04-arm, timeout: 50 }
+          - { job: sanitize, runner: ubuntu-26.04, timeout: 50 }
+          - { job: bench, runner: ubuntu-26.04, timeout: 40 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: cached
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/image.tar
+          key: ${{ needs.key.outputs.key }}-${{ runner.arch }}
+      - if: steps.cached.outputs.cache-hit == 'true'
+        run: |
+          if sudo podman load --input "$RUNNER_TEMP/image.tar"; then
+              echo "CI_IMAGE_LOADED=1" >>"$GITHUB_ENV"
+          fi
+          rm -f "$RUNNER_TEMP/image.tar"
+      - run: |
+          sudo env CI_IMAGE_LOADED="${CI_IMAGE_LOADED:-}" \
+              sh tools/ci/run.sh ${{ matrix.job }}
+
+  # A report in the job summary.  It never fails the run.
+  perf:
+    if: github.event_name == 'pull_request'
+    needs: [key, image]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 50
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: head
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      - id: cached
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/image.tar
+          key: ${{ needs.key.outputs.key }}-${{ runner.arch }}
+      - if: steps.cached.outputs.cache-hit == 'true'
+        run: |
+          if sudo podman load --input "$RUNNER_TEMP/image.tar"; then
+              echo "CI_IMAGE_LOADED=1" >>"$GITHUB_ENV"
+          fi
+          rm -f "$RUNNER_TEMP/image.tar"
+      - run: |
+          sudo env CI_IMAGE_LOADED="${CI_IMAGE_LOADED:-}" \
+              sh head/tools/ci/run.sh perf base | tee -a "$GITHUB_STEP_SUMMARY"

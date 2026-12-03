@@ -1,0 +1,17 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
+/*
+ * Copyright (c) 2026, The xstd Authors. All rights reserved.
+ * Use of this source code is governed by a BSD-style license that
+ * can be found in the LICENSE file.
+ */
+
+/*
+ * Export xstd_* names only; -fvisibility=hidden limits them to XSTD_API ones.
+ * No version nodes before 1.0: each 0.x minor release has its own SONAME.
+ */
+{
+global:
+    xstd_*;
+local:
+    *;
+};
